@@ -1,0 +1,117 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="dashboard">
+    <div class="dashboard-head">
+        <div>
+            <span class="eyebrow">Administration</span>
+            <h1>IT-Dashboard</h1>
+            <p>Meldungen suchen, bearbeiten und abschließen.</p>
+        </div>
+        <div class="head-actions">
+            <form action="/admin/logout" method="post">
+                @Html.AntiForgeryToken()
+                <button class="secondary" type="submit">Abmelden</button>
+            </form>
+        </div>
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="notice success-notice">@success</div>
+    }
+    @if (TempData["Warning"] is string warning)
+    {
+        <div class="notice warning-notice">@warning</div>
+    }
+
+    <div class="stats">
+        <div class="stat"><span>Gesamt</span><strong>@Model.TotalCount</strong></div>
+        <div class="stat open"><span>Offen</span><strong>@Model.OpenCount</strong></div>
+        <div class="stat progress"><span>In Bearbeitung</span><strong>@Model.InProgressCount</strong></div>
+        <div class="stat done"><span>Erledigt</span><strong>@Model.DoneCount</strong></div>
+    </div>
+
+    <form method="get" action="/admin" class="filter-bar">
+        <div>
+            <label for="q">Suche</label>
+            <input id="q" name="q" value="@Model.Search" placeholder="Raum, Name, E-Mail oder Problem" />
+        </div>
+        <div>
+            <label for="status">Status</label>
+            <select id="status" name="status">
+                <option value="">Alle Status</option>
+                @foreach (var status in Enum.GetValues<IncidentStatus>())
+                {
+                    <option value="@((int)status)" selected="@(Model.Status == status)">@status.Label()</option>
+                }
+            </select>
+        </div>
+        <button type="submit">Filtern</button>
+        <a class="reset-link" href="/admin">Zurücksetzen</a>
+    </form>
+
+    @if (Model.Incidents.Count == 0)
+    {
+        <div class="empty-state">
+            <strong>Keine Meldungen gefunden</strong>
+            <p>Filter ändern oder eine neue Testmeldung absenden.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr><th>Raum / Datum</th><th>Kontakt</th><th>Problem</th><th>Bearbeitung</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var incident in Model.Incidents)
+                {
+                    <tr>
+                        <td>
+                            <span class="room-badge">@incident.Room</span>
+                            <small>@incident.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</small>
+                            <a class="small-link" href="/qr?raum=@Uri.EscapeDataString(incident.Room)" target="_blank">QR-Code</a>
+                        </td>
+                        <td>
+                            <strong>@incident.ReporterName</strong>
+                            @if (!string.IsNullOrWhiteSpace(incident.ReporterEmail))
+                            {
+                                <a class="email-link" href="mailto:@incident.ReporterEmail">@incident.ReporterEmail</a>
+                            }
+                            else
+                            {
+                                <span class="mail-state">Alte Meldung ohne E-Mail</span>
+                            }
+                        </td>
+                        <td>
+                            <span class="category">@incident.Category.Label()</span>
+                            <p class="description">@incident.Description</p>
+                        </td>
+                        <td>
+                            <form action="/admin/status" method="post" class="status-form" data-submit-form>
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="Id" value="@incident.Id" />
+                                <select name="Status" aria-label="Status für Meldung @incident.Id">
+                                    @foreach (var status in Enum.GetValues<IncidentStatus>())
+                                    {
+                                        <option value="@((int)status)" selected="@(status == incident.Status)">@status.Label()</option>
+                                    }
+                                </select>
+                                <button type="submit">Speichern</button>
+                            </form>
+                            @if (incident.Status == IncidentStatus.Done && !string.IsNullOrWhiteSpace(incident.ReporterEmail))
+                            {
+                                <small>@(incident.NotificationSentAtUtc.HasValue ? "E-Mail an Mailserver übergeben" : "E-Mail ausstehend – Speichern versucht den Versand erneut")</small>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

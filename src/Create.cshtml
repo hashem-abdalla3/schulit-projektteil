@@ -1,0 +1,53 @@
+@model ReportInput
+@{
+    ViewData["Title"] = "Störung melden";
+}
+
+<section class="box">
+    <h1>IT-Störung melden</h1>
+    <p class="intro">Bitte die wichtigsten Angaben zum Problem eintragen.</p>
+
+    <form method="post" data-submit-form>
+        <div asp-validation-summary="ModelOnly" class="error"></div>
+
+        <label asp-for="Room"></label>
+        <input asp-for="Room" maxlength="20" />
+        <span asp-validation-for="Room" class="error"></span>
+
+        <label asp-for="ReporterName"></label>
+        <input asp-for="ReporterName" maxlength="80" autocomplete="name" />
+        <span asp-validation-for="ReporterName" class="error"></span>
+
+        <label asp-for="ReporterEmail"></label>
+        <input asp-for="ReporterEmail" maxlength="254" autocomplete="email" inputmode="email" />
+        <span asp-validation-for="ReporterEmail" class="error"></span>
+
+        <label asp-for="Category"></label>
+        <select asp-for="Category">
+            <option value="">Bitte auswählen</option>
+            @foreach (var category in Enum.GetValues<IncidentCategory>())
+            {
+                <option value="@((int)category)">@category.Label()</option>
+            }
+        </select>
+        <span asp-validation-for="Category" class="error"></span>
+
+        <label asp-for="Description"></label>
+        <textarea asp-for="Description" rows="4" maxlength="1000" placeholder="Was funktioniert nicht?"></textarea>
+        <span asp-validation-for="Description" class="error"></span>
+
+        <button type="submit">Meldung absenden</button>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Room))
+    {
+        <aside class="qr-card">
+            <img class="qr" src="/qr?raum=@Uri.EscapeDataString(Model.Room)" alt="QR-Code für Raum @Model.Room" />
+            <div>
+                <h2>QR-Code für @Model.Room</h2>
+                <p>Dieser QR-Code öffnet das Formular direkt mit dem ausgewählten Raum.</p>
+                <a class="button secondary-button" href="/qr?raum=@Uri.EscapeDataString(Model.Room)" download="SchulIT-@Model.Room-QR.png">QR-Code speichern</a>
+            </div>
+        </aside>
+    }
+</section>
