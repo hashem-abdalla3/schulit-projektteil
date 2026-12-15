@@ -8,10 +8,7 @@ Dieser kleine Repository-Teil dokumentiert nur den Abschnitt für das Fachgespr�
 - Test im iPhone-WLAN
 - kurze Projektstruktur
 
-Die echte lokale Datenbank, Admin-Passwörter, E-Mail-App-Passwörter,
-Data-Protection-Schlüssel, IP-Adressen und Build-Ausgaben werden bewusst nicht
-veröffentlicht. Dieser Ordner ist ein sicherer Dokumentations-/Codeauszug und
-kein vollständiges Deployment-Paket.
+
 
 ## Enthaltene Dateien
 
